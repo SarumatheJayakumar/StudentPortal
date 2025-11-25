@@ -1,0 +1,178 @@
+﻿@model IEnumerable<StudentPortal.web.Models.Entities.Student>
+
+<h2 class="mt-4">All Students</h2>
+
+<!-- Top controls -->
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        Show
+        <select id="entriesPerPage" class="form-select d-inline-block w-auto">
+            <option value="5">5</option>
+            <option value="10" selected>10</option>
+            <option value="15">15</option>
+        </select>
+        entries
+    </div>
+
+    <input type="text" id="searchBox" class="form-control w-25" placeholder="Search students...">
+</div>
+
+<!-- Student table -->
+<table id="studentTable" class="table table-striped table-bordered text-center mt-3">
+    <thead class="table-dark">
+        <tr>
+            <th>S.No</th>
+            <th>Name</th>
+            <th>School</th>
+            <th>Gender</th>
+            <th>Birth Date</th>
+            <th>Progress</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody id="studentTableBody">
+        @{
+            int sno = 1;
+            foreach (var student in Model)
+            {
+                <tr>
+                    <td>@sno</td>
+                    <td>@student.Name</td>
+                    <td>@student.School</td>
+                    <td>@student.Gender</td>
+                    <td>@student.BirthDate.ToString("dd-MM-yyyy")</td>
+                    <td>
+                        @switch (student.Progress)
+                        {
+                            case "Completed":
+                                <span class="badge rounded-pill bg-success">
+                                    <i class="fa-solid fa-check me-1"></i>@student.Progress
+                                </span>
+                                ;
+                                break;
+                            case "Pending":
+                                <span class="badge rounded-pill bg-warning text-dark">
+                                    <i class="fa-solid fa-hourglass-half me-1"></i>@student.Progress
+                                </span>
+                                ;
+                                break;
+                            case "Excellent":
+                                <span class="badge rounded-pill bg-primary">
+                                    <i class="fa-solid fa-star me-1"></i>@student.Progress
+                                </span>
+                                ;
+                                break;
+                            case "Good":
+                                <span class="badge rounded-pill bg-info text-dark">
+                                    <i class="fa-solid fa-thumbs-up me-1"></i>@student.Progress
+                                </span>
+                                ;
+                                break;
+                            case "Average":
+                                <span class="badge rounded-pill bg-secondary">
+                                    <i class="fa-solid fa-circle-check me-1"></i>@student.Progress
+                                </span>
+                                ;
+                                break;
+                            default:
+                                <span class="badge rounded-pill bg-light text-dark">@student.Progress</span>
+                                ;
+                                break;
+                        }
+                    </td>
+
+
+
+
+                    <td>
+                        <a asp-action="Edit" asp-route-id="@student.Id" class="btn btn-sm btn-warning me-2">
+                            <i class="fa-solid fa-pen"></i> Edit
+                        </a>
+                        <form asp-action="Delete" asp-route-id="@student.Id" method="post" style="display:inline;">
+                            <button type="submit" class="btn btn-sm btn-danger">
+                                <i class="fa-solid fa-trash"></i> Delete
+                            </button>
+                        </form>
+                    </td>
+
+                </tr>
+                sno++;
+            }
+        }
+    </tbody>
+</table>
+
+<!-- Pagination controls -->
+<div class="d-flex justify-content-between align-items-center mt-3">
+    <p id="tableInfo" class="m-0"></p>
+    <div>
+        <button id="prevBtn" class="btn btn-secondary btn-sm">Previous</button>
+        <button id="nextBtn" class="btn btn-secondary btn-sm">Next</button>
+    </div>
+</div>
+
+<a asp-action="Add" class="btn btn-primary mt-4">Add New Student</a>
+
+<!-- JS section for table features -->
+@section Scripts {
+    <script>
+        // Collect all rows
+        const allRows = Array.from(document.querySelectorAll("#studentTableBody tr"));
+        let currentPage = 1;
+        let entriesPerPage = parseInt(document.getElementById("entriesPerPage").value);
+
+        const searchBox = document.getElementById("searchBox");
+        const studentTableBody = document.getElementById("studentTableBody");
+        const tableInfo = document.getElementById("tableInfo");
+
+        function renderTable() {
+            const searchTerm = searchBox.value.toLowerCase();
+            const filteredRows = allRows.filter(row =>
+                row.innerText.toLowerCase().includes(searchTerm)
+            );
+
+            const start = (currentPage - 1) * entriesPerPage;
+            const end = start + entriesPerPage;
+            const rowsToDisplay = filteredRows.slice(start, end);
+
+            studentTableBody.innerHTML = "";
+            rowsToDisplay.forEach((row, index) => {
+                const newRow = row.cloneNode(true);
+                newRow.querySelector("td").innerText = start + index + 1;
+                studentTableBody.appendChild(newRow);
+            });
+
+            const total = filteredRows.length;
+            if (total === 0) {
+                studentTableBody.innerHTML = `<tr><td colspan="7" class="text-center text-muted">No results found</td></tr>`;
+            }
+
+            tableInfo.textContent = `Showing ${Math.min(start + 1, total)} to ${Math.min(end, total)} of ${total} entries`;
+            document.getElementById("prevBtn").disabled = currentPage === 1;
+            document.getElementById("nextBtn").disabled = end >= total;
+        }
+
+        document.getElementById("nextBtn").addEventListener("click", () => {
+            currentPage++;
+            renderTable();
+        });
+
+        document.getElementById("prevBtn").addEventListener("click", () => {
+            currentPage--;
+            renderTable();
+        });
+
+        searchBox.addEventListener("input", () => {
+            currentPage = 1;
+            renderTable();
+        });
+
+        document.getElementById("entriesPerPage").addEventListener("change", (e) => {
+            entriesPerPage = parseInt(e.target.value);
+            currentPage = 1;
+            renderTable();
+        });
+
+        renderTable();
+    </script>
+}

@@ -1,0 +1,81 @@
+﻿@{
+    ViewData["Title"] = "Home Page";
+}
+
+<div class="container text-center mt-5">
+    <h1 class="display-5 fw-bold mb-3">🎓 Student Portal Dashboard</h1>
+    <p class="text-muted fs-5 mb-5">Manage all student records from one place</p>
+
+    <div class="row justify-content-center g-4">
+        <!-- View Students -->
+        <div class="col-md-3">
+            <a asp-controller="Students" asp-action="Index" class="text-decoration-none text-dark">
+                <div class="card shadow border-0 rounded-4 hover-card bg-primary text-white">
+                    <div class="card-body py-5">
+                        <i class="fa-solid fa-users fa-3x mb-3"></i>
+                        <h4>View Students</h4>
+                        <p class="small">See all student details</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <!-- Add Student -->
+        <div class="col-md-3">
+            <a asp-controller="Students" asp-action="Add" class="text-decoration-none text-dark">
+                <div class="card shadow border-0 rounded-4 hover-card bg-success text-white">
+                    <div class="card-body py-5">
+                        <i class="fa-solid fa-user-plus fa-3x mb-3"></i>
+                        <h4>Add Student</h4>
+                        <p class="small">Register a new student</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <!-- Edit Student -->
+        <div class="col-md-3">
+            <a asp-controller="Students" asp-action="Index" class="text-decoration-none text-dark">
+                <div class="card shadow border-0 rounded-4 hover-card bg-warning text-dark">
+                    <div class="card-body py-5">
+                        <i class="fa-solid fa-pen-to-square fa-3x mb-3"></i>
+                        <h4>Edit Student</h4>
+                        <p class="small">Update existing details</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <!-- Delete Student -->
+        <div class="col-md-3">
+            <a asp-controller="Students" asp-action="Index" class="text-decoration-none text-dark">
+                <div class="card shadow border-0 rounded-4 hover-card bg-danger text-white">
+                    <div class="card-body py-5">
+                        <i class="fa-solid fa-user-minus fa-3x mb-3"></i>
+                        <h4>Delete Student</h4>
+                        <p class="small">Remove unwanted records</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+    .hover-card {
+        transition: all 0.3s ease;
+    }
+
+        .hover-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+    i {
+        transition: transform 0.3s ease;
+    }
+
+    .hover-card:hover i {
+        transform: scale(1.2);
+    }
+</style>
